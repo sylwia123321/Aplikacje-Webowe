@@ -4,42 +4,88 @@ const cctx = cvs.getContext("2d");
 const GROUND_HEIGHT = 100;
 const FAST_FORWARD_POINTS = 5;
 
-const backgroundGraphic = new Image();
-backgroundGraphic.src = "assets/background.png";
+const ASSETS_BASE = "assets";
+const FB_BASE = `${ASSETS_BASE}/Flappy Bird`;
+const SFX_BASE = `${ASSETS_BASE}/Sound Efects`;
+const UI_BASE = `${ASSETS_BASE}/UI`;
 
-const frameOne = new Image();
-frameOne.src = "assets/bird1.png";
+function loadImage(src) {
+  const img = new Image();
+  img.src = src;
+  return img;
+}
 
-const frameTwo = new Image();
-frameTwo.src = "assets/bird2.png";
+function loadSound(baseName, volume = 0.45) {
+  const audio = new Audio();
+  audio.volume = volume;
+  const oggSrc = `${SFX_BASE}/${baseName}.ogg`;
+  const wavSrc = `${SFX_BASE}/${baseName}.wav`;
+  audio.src = oggSrc;
+  audio.addEventListener(
+    "error",
+    () => {
+      if (audio.src.endsWith(".ogg")) {
+        audio.src = wavSrc;
+      }
+    },
+    { once: true },
+  );
+  return audio;
+}
 
-const topPipePiece = new Image();
-topPipePiece.src = "assets/pipe_top.png";
+// Grafiki
+const backgroundGraphic = loadImage(`${FB_BASE}/background-day.png`);
+const baseGraphic = loadImage(`${FB_BASE}/base.png`);
+const pipeGraphic = loadImage(`${FB_BASE}/pipe-green.png`);
 
-const bottomPipePiece = new Image();
-bottomPipePiece.src = "assets/pipe_bottom.png";
+const birdFrames = [
+  loadImage(`${FB_BASE}/yellowbird-downflap.png`),
+  loadImage(`${FB_BASE}/yellowbird-midflap.png`),
+  loadImage(`${FB_BASE}/yellowbird-upflap.png`),
+];
 
-const bgMusic = new Audio("assets/music.mp3");
-bgMusic.loop = true;
-bgMusic.volume = 0.4;
+const messageGraphic = loadImage(`${UI_BASE}/message.png`);
+const gameOverGraphic = loadImage(`${UI_BASE}/gameover.png`);
 
-let loadedAssets = 0;
-const requiredAssets = 5;
+// Efekty dźwiękowe
+const sfxWing = loadSound("wing", 0.35);
+const sfxPoint = loadSound("point", 0.4);
+const sfxHit = loadSound("hit", 0.5);
+const sfxDie = loadSound("die", 0.45);
+const sfxSwoosh = loadSound("swoosh", 0.35);
+
+function playSfx(sound) {
+  try {
+    sound.currentTime = 0;
+    sound.play().catch(() => {});
+  } catch (_) {}
+}
+
+const imagesToTrack = [
+  backgroundGraphic,
+  baseGraphic,
+  pipeGraphic,
+  ...birdFrames,
+  messageGraphic,
+  gameOverGraphic,
+];
+
+let settledAssets = 0;
+const requiredAssets = imagesToTrack.length;
 let loopStarted = false;
 
-function checkAssetLoad() {
-  loadedAssets++;
-  if (loadedAssets === requiredAssets && !loopStarted) {
+function checkAssetSettled() {
+  settledAssets++;
+  if (settledAssets === requiredAssets && !loopStarted) {
     loopStarted = true;
     mainLoop();
   }
 }
 
-backgroundGraphic.onload = checkAssetLoad;
-frameOne.onload = checkAssetLoad;
-frameTwo.onload = checkAssetLoad;
-topPipePiece.onload = checkAssetLoad;
-bottomPipePiece.onload = checkAssetLoad;
+imagesToTrack.forEach((img) => {
+  img.onload = checkAssetSettled;
+  img.onerror = checkAssetSettled;
+});
 
 setTimeout(() => {
   if (!loopStarted) {
@@ -48,20 +94,13 @@ setTimeout(() => {
   }
 }, 1500);
 
-function startMusic() {
-  bgMusic.play().catch(() => {});
-}
-
-function stopMusic() {
-  bgMusic.pause();
-  bgMusic.currentTime = 0;
-}
-
 let currentMode = "READY";
 let currentPoints = 0;
 let priorPoints = 0;
 let bestScoreAtRunStart = 0;
 let newRecordAchieved = false;
+let baseScrollX = 0;
+let diedSoundPlayed = false;
 
 const restartButton = {
   x: cvs.width / 2 - 110,
@@ -96,7 +135,7 @@ const avatar = {
   pullDown: 0.6,
   jumpForce: -9.2,
   speedY: 0,
-  activeFrame: 0,
+  activeFrame: 1, // 0: downflap, 1: midflap, 2: upflap
   frameCounter: 0,
 };
 
@@ -104,7 +143,7 @@ const obstacles = [];
 const pickups = [];
 let tickTimer = 0;
 let pickupSpawnTimer = 0;
-const obsWidth = 50;
+const obsWidth = 52;
 const obsGap = 160;
 
 let transparentTimer = 0;
@@ -119,8 +158,11 @@ let celebrationAngle = 0;
 function beginActiveGame() {
   bestScoreAtRunStart = getBestScore();
   newRecordAchieved = false;
+  diedSoundPlayed = false;
   currentMode = "ACTIVE";
-  startMusic();
+  playSfx(sfxSwoosh);
+  avatar.speedY = avatar.jumpForce;
+  playSfx(sfxWing);
 }
 
 function resetMatch() {
@@ -130,7 +172,7 @@ function resetMatch() {
   avatar.posX = 60;
   avatar.posY = 160;
   avatar.speedY = 0;
-  avatar.activeFrame = 0;
+  avatar.activeFrame = 1;
   avatar.frameCounter = 0;
 
   obstacles.length = 0;
@@ -138,6 +180,8 @@ function resetMatch() {
   currentPoints = 0;
   tickTimer = 0;
   pickupSpawnTimer = 0;
+  baseScrollX = 0;
+  diedSoundPlayed = false;
 
   transparentTimer = 0;
   isFastForwarding = false;
@@ -150,11 +194,15 @@ function resetMatch() {
 
   bestScoreAtRunStart = getBestScore();
   currentMode = "ACTIVE";
-  startMusic();
+  playSfx(sfxSwoosh);
 }
 
 function finishRunAndCheckRecord() {
-  stopMusic();
+  if (!diedSoundPlayed) {
+    diedSoundPlayed = true;
+    playSfx(sfxDie);
+  }
+
   const previousBest = bestScoreAtRunStart;
   storeLeaderboard(currentPoints);
 
@@ -171,6 +219,7 @@ function finishRunAndCheckRecord() {
 
 function hitObstacle() {
   if (currentMode !== "ACTIVE") return;
+  playSfx(sfxHit);
   currentMode = "FALLING";
   avatar.speedY = Math.max(avatar.speedY, 2);
 }
@@ -191,12 +240,12 @@ function spawnPickup() {
 }
 
 function activatePickup(type) {
+  playSfx(sfxPoint);
   if (type === "transparent") {
-    // Przezroczyste przeszkody przez 5 sekund (300 klatek)
     transparentTimer = 300;
   } else if (type === "fastForward") {
     isFastForwarding = true;
-    fastForwardAnimTimer = 45; // ok. 0.75 s animacji szybkiego lotu
+    fastForwardAnimTimer = 45;
     fastForwardTargetPoints = currentPoints + FAST_FORWARD_POINTS;
     avatar.speedY = 0;
   }
@@ -208,6 +257,7 @@ window.addEventListener("keydown", (e) => {
       beginActiveGame();
     } else if (currentMode === "ACTIVE" && !isFastForwarding) {
       avatar.speedY = avatar.jumpForce;
+      playSfx(sfxWing);
     } else if (currentMode === "CONGRATS") {
       currentMode = "OVER";
     } else if (currentMode === "OVER") {
@@ -262,13 +312,15 @@ function updateState() {
 
   if (currentMode !== "ACTIVE") return;
 
+  baseScrollX = (baseScrollX + 3.6) % cvs.width;
+
   if (transparentTimer > 0) {
     transparentTimer--;
   }
 
   avatar.frameCounter++;
-  if (avatar.frameCounter % 10 === 0) {
-    avatar.activeFrame = avatar.activeFrame === 0 ? 1 : 0;
+  if (avatar.frameCounter % 7 === 0) {
+    avatar.activeFrame = (avatar.activeFrame + 1) % birdFrames.length;
   }
 
   if (isFastForwarding) {
@@ -293,6 +345,7 @@ function updateState() {
       fastForwardAnimTimer % 7 === 0
     ) {
       currentPoints++;
+      playSfx(sfxPoint);
     }
 
     if (fastForwardAnimTimer <= 0) {
@@ -386,6 +439,7 @@ function updateState() {
     if (!obs.counted && obs.xPos + obsWidth < avatar.posX) {
       currentPoints++;
       obs.counted = true;
+      playSfx(sfxPoint);
     }
 
     const hitsPipe =
@@ -404,29 +458,76 @@ function updateState() {
   }
 }
 
-function renderGraphics() {
-  cctx.drawImage(backgroundGraphic, 0, 0, cvs.width, cvs.height);
+function drawGround() {
+  const groundY = cvs.height - GROUND_HEIGHT;
 
-  obstacles.forEach((obs) => {
-    cctx.save();
-    if (transparentTimer > 0) {
-      cctx.globalAlpha = 0.35;
-    }
-    cctx.drawImage(topPipePiece, obs.xPos, obs.upperH - 320, obsWidth, 320);
+  if (baseGraphic.complete && baseGraphic.naturalWidth > 0) {
     cctx.drawImage(
-      bottomPipePiece,
+      baseGraphic,
+      -baseScrollX,
+      groundY,
+      cvs.width,
+      GROUND_HEIGHT,
+    );
+    cctx.drawImage(
+      baseGraphic,
+      cvs.width - baseScrollX,
+      groundY,
+      cvs.width,
+      GROUND_HEIGHT,
+    );
+  } else {
+    cctx.fillStyle = "#ded895";
+    cctx.fillRect(0, groundY, cvs.width, GROUND_HEIGHT);
+    cctx.fillStyle = "#73bf2e";
+    cctx.fillRect(0, groundY, cvs.width, 16);
+  }
+}
+
+function drawPipePair(obs) {
+  cctx.save();
+  if (transparentTimer > 0) {
+    cctx.globalAlpha = 0.35;
+  }
+
+  if (pipeGraphic.complete && pipeGraphic.naturalWidth > 0) {
+    const pipeHeight = 320;
+
+    cctx.save();
+    cctx.translate(obs.xPos + obsWidth / 2, obs.upperH);
+    cctx.scale(1, -1);
+    cctx.drawImage(pipeGraphic, -obsWidth / 2, 0, obsWidth, pipeHeight);
+    cctx.restore();
+
+    cctx.drawImage(
+      pipeGraphic,
       obs.xPos,
       obs.lowerY,
       obsWidth,
-      cvs.height - obs.lowerY,
+      Math.max(pipeHeight, cvs.height - obs.lowerY),
     );
-    cctx.restore();
+  } else {
+    cctx.fillStyle = "#2ecc71";
+    cctx.fillRect(obs.xPos, 0, obsWidth, obs.upperH);
+    cctx.fillRect(obs.xPos, obs.lowerY, obsWidth, cvs.height - obs.lowerY);
+  }
+
+  cctx.restore();
+}
+
+function renderGraphics() {
+  if (backgroundGraphic.complete && backgroundGraphic.naturalWidth > 0) {
+    cctx.drawImage(backgroundGraphic, 0, 0, cvs.width, cvs.height);
+  } else {
+    cctx.fillStyle = "#70c5ce";
+    cctx.fillRect(0, 0, cvs.width, cvs.height);
+  }
+
+  obstacles.forEach((obs) => {
+    drawPipePair(obs);
   });
 
-  cctx.fillStyle = "#ded895";
-  cctx.fillRect(0, cvs.height - GROUND_HEIGHT, cvs.width, GROUND_HEIGHT);
-  cctx.fillStyle = "#73bf2e";
-  cctx.fillRect(0, cvs.height - GROUND_HEIGHT, cvs.width, 16);
+  drawGround();
 
   pickups.forEach((p) => {
     cctx.save();
@@ -466,14 +567,28 @@ function renderGraphics() {
     cctx.globalAlpha = 0.75;
   }
 
-  const selectedImage = avatar.activeFrame === 0 ? frameOne : frameTwo;
-  cctx.drawImage(
-    selectedImage,
-    -avatar.boxWidth / 2,
-    -avatar.boxHeight / 2,
-    avatar.boxWidth,
-    avatar.boxHeight,
-  );
+  const selectedImage = birdFrames[avatar.activeFrame] || birdFrames[1];
+  if (
+    selectedImage &&
+    selectedImage.complete &&
+    selectedImage.naturalWidth > 0
+  ) {
+    cctx.drawImage(
+      selectedImage,
+      -avatar.boxWidth / 2,
+      -avatar.boxHeight / 2,
+      avatar.boxWidth,
+      avatar.boxHeight,
+    );
+  } else {
+    cctx.fillStyle = "#f1c40f";
+    cctx.fillRect(
+      -avatar.boxWidth / 2,
+      -avatar.boxHeight / 2,
+      avatar.boxWidth,
+      avatar.boxHeight,
+    );
+  }
   cctx.restore();
 
   cctx.save();
@@ -508,19 +623,34 @@ function renderGraphics() {
   }
 
   if (currentMode === "READY") {
-    cctx.fillStyle = "rgba(0, 0, 0, 0.4)";
+    cctx.fillStyle = "rgba(0, 0, 0, 0.35)";
     cctx.fillRect(0, 0, cvs.width, cvs.height);
 
-    cctx.fillStyle = "#ffffff";
-    cctx.font = "bold 34px 'Courier New', monospace";
-    cctx.textAlign = "center";
-    cctx.fillText("FLAPPY BIRD", cvs.width / 2, cvs.height / 2 - 45);
+    if (messageGraphic.complete && messageGraphic.naturalWidth > 0) {
+      const msgWidth = 184;
+      const msgHeight =
+        (messageGraphic.naturalHeight / messageGraphic.naturalWidth) * msgWidth;
+      cctx.drawImage(
+        messageGraphic,
+        cvs.width / 2 - msgWidth / 2,
+        cvs.height / 2 - msgHeight / 2 - 25,
+        msgWidth,
+        msgHeight,
+      );
+    } else {
+      cctx.fillStyle = "#ffffff";
+      cctx.font = "bold 34px 'Courier New', monospace";
+      cctx.textAlign = "center";
+      cctx.fillText("FLAPPY BIRD", cvs.width / 2, cvs.height / 2 - 45);
+    }
 
+    cctx.fillStyle = "#ffffff";
     cctx.font = "17px 'Courier New', monospace";
+    cctx.textAlign = "center";
     cctx.fillText(
       "Naciśnij SPACJĘ, aby zacząć",
       cvs.width / 2,
-      cvs.height / 2 + 5,
+      cvs.height / 2 + 125,
     );
   }
 
@@ -558,11 +688,26 @@ function renderGraphics() {
     const ranking = loadLeaderboard();
     const topScore = ranking.length > 0 ? ranking[0] : 0;
 
-    cctx.fillStyle = "#ffffff";
-    cctx.font = "bold 34px 'Courier New', monospace";
     cctx.textAlign = "center";
-    cctx.fillText("Game Over", cvs.width / 2, cvs.height / 2 - 155);
+    if (gameOverGraphic.complete && gameOverGraphic.naturalWidth > 0) {
+      const goWidth = 192;
+      const goHeight =
+        (gameOverGraphic.naturalHeight / gameOverGraphic.naturalWidth) *
+        goWidth;
+      cctx.drawImage(
+        gameOverGraphic,
+        cvs.width / 2 - goWidth / 2,
+        cvs.height / 2 - 190,
+        goWidth,
+        goHeight,
+      );
+    } else {
+      cctx.fillStyle = "#ffffff";
+      cctx.font = "bold 34px 'Courier New', monospace";
+      cctx.fillText("Game Over", cvs.width / 2, cvs.height / 2 - 155);
+    }
 
+    cctx.fillStyle = "#ffffff";
     cctx.font = "17px 'Courier New', monospace";
     cctx.fillText(
       `Najlepszy wynik: ${topScore}`,
