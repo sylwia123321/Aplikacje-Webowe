@@ -1,0 +1,18 @@
+### Dodaj książkę (POST)
+POST http://localhost:3001/api/books
+Content-Type: application/json
+
+{
+  "title": "Walk two moons",
+  "author": "Sharon Creech",
+  "year": 1994
+}
+
+### Pobierz wszystkie książki (GET)
+GET http://localhost:3001/api/books
+
+### Pobierz książkę o id = 1 (GET)
+GET http://localhost:3001/api/books/1
+
+### Usuń książkę o id = 2 (DELETE)
+DELETE http://localhost:3001/api/books/2

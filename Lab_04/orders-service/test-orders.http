@@ -1,0 +1,33 @@
+### 1. Dodaj zamówienie dla istniejącej książki (np. bookId: 1)
+POST http://localhost:3002/api/orders
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "bookId": 3,
+  "quantity": 2
+}
+
+### 2. Spróbuj dodać zamówienie dla nieistniejącej książki (powinno zwrócić 404)
+POST http://localhost:3002/api/orders
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "bookId": 999,
+  "quantity": 1
+}
+
+### 3. Pobierz zamówienia użytkownika o userId = 1
+GET http://localhost:3002/api/orders/1
+
+### 4. Zmień ilość (quantity) w zamówieniu o id = 1
+PATCH http://localhost:3002/api/orders/1
+Content-Type: application/json
+
+{
+  "quantity": 5
+}
+
+### 5. Usuń zamówienie o id = 1
+DELETE http://localhost:3002/api/orders/1

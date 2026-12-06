@@ -1,0 +1,49 @@
+### 1. Rejestracja użytkownika (Serwis 3 - 3003)
+POST http://localhost:3003/api/register
+Content-Type: application/json
+
+{
+  "email": "ania@example.com",
+  "password": "haslo123"
+}
+
+### 2. Logowanie użytkownika
+POST http://localhost:3003/api/login
+Content-Type: application/json
+
+{
+  "email": "ania@example.com",
+  "password": "haslo123"
+}
+
+### 3. Próba dodania książki bez tokena
+POST http://localhost:3001/api/books
+Content-Type: application/json
+
+{
+  "title": "Lalka",
+  "author": "Bolesław Prus",
+  "year": 1890
+}
+
+### 4. Dodanie książki Z tokenem JWT
+POST http://localhost:3001/api/books
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImVtYWlsIjoiYW5pYUBleGFtcGxlLmNvbSIsImlhdCI6MTc5NjU5ODQ4MywiZXhwIjoxNzk2NjA1NjgzfQ.IIX1FSpaf7RCBL7H59aPW5MK8hqYx2MhHBvzrtBq11M
+
+{
+  "title": "Lalka",
+  "author": "Bolesław Prus",
+  "year": 1890
+}
+
+### 5. Dodanie zamówienia Z tokenem JWT
+POST http://localhost:3002/api/orders
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImVtYWlsIjoiYW5pYUBleGFtcGxlLmNvbSIsImlhdCI6MTc5NjU5ODQ4MywiZXhwIjoxNzk2NjA1NjgzfQ.IIX1FSpaf7RCBL7H59aPW5MK8hqYx2MhHBvzrtBq11M
+
+{
+  "userId": 1,
+  "bookId": 1,
+  "quantity": 1
+}

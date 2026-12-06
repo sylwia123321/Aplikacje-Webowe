@@ -1,0 +1,17 @@
+### 1. Rejestracja użytkownika
+POST http://localhost:3003/api/register
+Content-Type: application/json
+
+{
+  "email": "ania@example.com",
+  "password": "Haslo123!"
+}
+
+### 2. Logowanie użytkownika (zwraca JWT token)
+POST http://localhost:3003/api/login
+Content-Type: application/json
+
+{
+  "email": "ania@example.com",
+  "password": "Haslo123!"
+}
