@@ -6,11 +6,11 @@ const User = require("./User");
 
 const app = express();
 const PORT = 3003;
-const JWT_SECRET = "tajny-klucz-ksiegarni-lab04";
+const JWT_SECRET = "dssamkfdjgfdg";
 
 app.use(express.json());
 
-// POST /api/register -> rejestruje użytkownika (email, password) i zwraca id
+// POST /api/register rejestruje użytkownika i zwraca id
 app.post("/api/register", async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -53,7 +53,7 @@ app.post("/api/login", async (req, res) => {
       return res.status(401).json({ error: "Nieprawidłowy email lub hasło" });
     }
 
-    // Porównujemy podane hasło z zahaszowanym w bazie
+    // porównanie hasła z zahaszowanym w bazie
     const isPasswordValid = await bcrypt.compare(password, user.password);
     if (!isPasswordValid) {
       return res.status(401).json({ error: "Nieprawidłowy email lub hasło" });

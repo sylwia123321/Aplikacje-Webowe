@@ -608,7 +608,7 @@ function renderGraphics() {
     cctx.textAlign = "left";
     cctx.textBaseline = "top";
     if (transparentTimer > 0) {
-      cctx.fillStyle = "#00e5ff";
+      cctx.fillStyle = "#000000";
       cctx.fillText(
         `PRZEZROCZYSTE: ${(transparentTimer / 60).toFixed(1)}s`,
         14,
@@ -616,8 +616,8 @@ function renderGraphics() {
       );
     }
     if (isFastForwarding) {
-      cctx.fillStyle = "#ffab00";
-      cctx.fillText("FAST FORWARD!", 14, 34);
+      cctx.fillStyle = "#000000";
+      cctx.fillText("PRZYSPIESZENIE", 14, 34);
     }
     cctx.restore();
   }

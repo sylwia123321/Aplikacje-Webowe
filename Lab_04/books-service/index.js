@@ -5,11 +5,11 @@ const Book = require("./Book");
 
 const app = express();
 const PORT = 3001;
-const JWT_SECRET = "tajny-klucz-ksiegarni-lab04";
+const JWT_SECRET = "dssamkfdjgfdg";
 
 app.use(express.json());
 
-// Middleware sprawdzający token JWT w nagłówku: Authorization: Bearer <token>
+// sprawdzenie tokenu JWT
 function authenticateJWT(req, res, next) {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -29,7 +29,7 @@ function authenticateJWT(req, res, next) {
   }
 }
 
-// GET /api/books - lista wszystkich książek (otwarte)
+// GET /api/books - lista wszystkich książek
 app.get("/api/books", async (req, res) => {
   try {
     const books = await Book.findAll();
@@ -39,7 +39,7 @@ app.get("/api/books", async (req, res) => {
   }
 });
 
-// GET /api/books/:bookId - dane konkretnej książki (otwarte)
+// GET /api/books/:bookId - dane konkretnej książki
 app.get("/api/books/:bookId", async (req, res) => {
   try {
     const book = await Book.findByPk(req.params.bookId);

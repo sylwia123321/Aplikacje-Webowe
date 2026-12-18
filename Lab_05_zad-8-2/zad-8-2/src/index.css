@@ -1,0 +1,161 @@
+:root {
+  --bg-void: #140e0a;
+  --bg-card: #211610;
+  --bg-elevated: #2d1e16;
+  --ink-bone: #f4e9dc;
+  --ink-muted: #c7b29c;
+  --accent: #ff7700;
+  --accent-hover: #ff9233;
+  --border-wax: #4a3224;
+  --shadow-hard: 4px 4px 0px #0b0705;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background-color: var(--bg-void);
+  color: var(--ink-bone);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+/* Lekkie ziarno jak taśma / glina w stop-motion */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.055;
+  z-index: 9999;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+#root {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 28px 20px 64px;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 24px;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-wax);
+  border-radius: 10px;
+  box-shadow: var(--shadow-hard);
+}
+
+nav a,
+a {
+  color: var(--accent-hover);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 119, 0, 0.45);
+}
+
+nav a {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border-bottom: none;
+  color: var(--ink-muted);
+}
+
+nav a:hover,
+nav a.active {
+  background: var(--bg-elevated);
+  color: var(--accent);
+}
+
+a:hover {
+  color: var(--ink-bone);
+  border-bottom-color: var(--accent);
+}
+
+h1,
+h2 {
+  margin-top: 0;
+  letter-spacing: 0.02em;
+  color: var(--ink-bone);
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+  display: grid;
+  gap: 10px;
+}
+
+li {
+  background: linear-gradient(180deg, var(--bg-card) 0%, #19100b 100%);
+  border: 1.5px solid var(--border-wax);
+  border-radius: 8px;
+  padding: 12px 16px;
+  box-shadow: var(--shadow-hard);
+}
+
+form {
+  display: grid;
+  gap: 12px;
+  background: linear-gradient(180deg, var(--bg-card) 0%, #19100b 100%);
+  border: 1.5px solid var(--border-wax);
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: var(--shadow-hard);
+}
+
+input,
+textarea {
+  width: 100%;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  color: var(--ink-bone);
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--border-wax);
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+
+input:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(255, 119, 0, 0.22);
+}
+
+button {
+  width: fit-content;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-weight: 700;
+  color: var(--bg-void);
+  background: var(--accent);
+  border: 2px solid var(--border-wax);
+  border-radius: 6px;
+  padding: 9px 16px;
+  cursor: pointer;
+  box-shadow: var(--shadow-hard);
+  transition:
+    transform 90ms steps(2),
+    background-color 120ms ease;
+}
+
+button:hover {
+  background: var(--accent-hover);
+  transform: translate(-1px, -1px);
+}
+
+button:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0px #0b0705;
+}

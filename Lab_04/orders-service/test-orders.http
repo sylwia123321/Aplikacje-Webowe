@@ -1,6 +1,7 @@
-### 1. Dodaj zamówienie dla istniejącej książki (np. bookId: 1)
+### zamówienie dla istniejącej książki
 POST http://localhost:3002/api/orders
 Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjMsImVtYWlsIjoiaW1pZTJAZXhhbXBsZS5jb20iLCJpYXQiOjE3OTcwMDkwOTYsImV4cCI6MTc5NzAxNjI5Nn0.0es6RpRM7tvLukVRwtuFziqnsTgqA8athGIcCd3dLs0
 
 {
   "userId": 1,
@@ -8,9 +9,10 @@ Content-Type: application/json
   "quantity": 2
 }
 
-### 2. Spróbuj dodać zamówienie dla nieistniejącej książki (powinno zwrócić 404)
+### dla nieistniejącej książki
 POST http://localhost:3002/api/orders
 Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjIsImVtYWlsIjoiaW1pZUBleGFtcGxlLmNvbSIsImlhdCI6MTc5NzAwMzYxMiwiZXhwIjoxNzk3MDEwODEyfQ.eo--EYKPKrlMQHxY58NR7Q6aDbOimBQBxtAdZMlfcOc
 
 {
   "userId": 1,
@@ -18,16 +20,18 @@ Content-Type: application/json
   "quantity": 1
 }
 
-### 3. Pobierz zamówienia użytkownika o userId = 1
+### zamówienia użytkownika o userId = 1
 GET http://localhost:3002/api/orders/1
 
-### 4. Zmień ilość (quantity) w zamówieniu o id = 1
-PATCH http://localhost:3002/api/orders/1
+### zmiana quantity w zamówieniu o id = 1
+PATCH http://localhost:3002/api/orders/11
 Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjMsImVtYWlsIjoiaW1pZTJAZXhhbXBsZS5jb20iLCJpYXQiOjE3OTcwMDkwOTYsImV4cCI6MTc5NzAxNjI5Nn0.0es6RpRM7tvLukVRwtuFziqnsTgqA8athGIcCd3dLs0
 
 {
-  "quantity": 5
+  "quantity": 19
 }
 
-### 5. Usuń zamówienie o id = 1
-DELETE http://localhost:3002/api/orders/1
+### usuwa zamówienia o konkretnym id
+DELETE http://localhost:3002/api/orders/7
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjIsImVtYWlsIjoiaW1pZUBleGFtcGxlLmNvbSIsImlhdCI6MTc5NzAwMzYxMiwiZXhwIjoxNzk3MDEwODEyfQ.eo--EYKPKrlMQHxY58NR7Q6aDbOimBQBxtAdZMlfcOc

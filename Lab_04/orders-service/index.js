@@ -7,11 +7,11 @@ const Order = require("./Order");
 const app = express();
 const PORT = 3002;
 const BOOKS_SERVICE_URL = "http://localhost:3001";
-const JWT_SECRET = "tajny-klucz-ksiegarni-lab04";
+const JWT_SECRET = "dssamkfdjgfdg";
 
 app.use(express.json());
 
-// Middleware sprawdzający token JWT w nagłówku: Authorization: Bearer <token>
+// sprawdzenie tokenu JWT w nagłówku: Authorization: Bearer <token>
 function authenticateJWT(req, res, next) {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -31,7 +31,7 @@ function authenticateJWT(req, res, next) {
   }
 }
 
-// 1. GET /api/orders/:userId -> zwraca listę zamówień konkretnego użytkownika (otwarte)
+// GET /api/orders/:userId  zwraca listę zamówień konkretnego użytkownika
 app.get("/api/orders/:userId", async (req, res) => {
   try {
     const orders = await Order.findAll({
@@ -43,8 +43,7 @@ app.get("/api/orders/:userId", async (req, res) => {
   }
 });
 
-// 2. POST /api/orders -> dodaje zamówienie (userId, bookId, quantity) i zwraca id (wymaga JWT)
-// Najpierw sprawdza przez HTTP w Serwisie 1, czy książka o podanym bookId istnieje
+// POST /api/orders  dodaje zamówienie (userId, bookId, quantity) i zwraca id (wymaga JWT)
 app.post("/api/orders", authenticateJWT, async (req, res) => {
   try {
     const { userId, bookId, quantity } = req.body;
@@ -59,7 +58,7 @@ app.post("/api/orders", authenticateJWT, async (req, res) => {
         .json({ error: "Podaj userId, bookId oraz quantity" });
     }
 
-    // Pytamy Serwis 1 (port 3001), czy książka istnieje
+    // czy książka istnieje
     try {
       await axios.get(`${BOOKS_SERVICE_URL}/api/books/${bookId}`);
     } catch (err) {
@@ -80,7 +79,7 @@ app.post("/api/orders", authenticateJWT, async (req, res) => {
   }
 });
 
-// 3. DELETE /api/orders/:orderId -> usuwa zamówienie o podanym id (wymaga JWT)
+// DELETE /api/orders/:orderId  usuwa zamówienie o podanym id (wymaga JWT)
 app.delete("/api/orders/:orderId", authenticateJWT, async (req, res) => {
   try {
     const deletedRows = await Order.destroy({
@@ -99,7 +98,7 @@ app.delete("/api/orders/:orderId", authenticateJWT, async (req, res) => {
   }
 });
 
-// 4. PATCH /api/orders/:orderId -> aktualizuje wybrane dane zamówienia (np. quantity) (wymaga JWT)
+// PATCH /api/orders/:orderId  aktualizuje wybrane dane zamówienia (wymaga JWT)
 app.patch("/api/orders/:orderId", authenticateJWT, async (req, res) => {
   try {
     const order = await Order.findByPk(req.params.orderId);
